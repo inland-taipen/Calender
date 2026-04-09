@@ -1,0 +1,803 @@
+/* ═══════════════════════════════════════════════════════
+   WallCalendar.module.css  ·  Premium Wall Calendar UI
+═══════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ── */
+.page {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+/* ── Outer shell ── */
+.calendarOuter {
+  width: 100%;
+  max-width: 980px;
+  height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  filter:
+    drop-shadow(0 4px 2px rgba(0,0,0,0.18))
+    drop-shadow(0 18px 40px rgba(0,0,0,0.48))
+    drop-shadow(0 48px 80px rgba(0,0,0,0.32));
+}
+
+/* ══════════════════════════════
+   SVG WIRE BINDING — spiral coil
+══════════════════════════════ */
+.binding {
+  height: 36px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #e8e8e8 0%, #c8c8c8 50%, #b0b0b0 100%);
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  z-index: 3;
+  box-shadow:
+    0 3px 0 #909090,
+    0 6px 14px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.6),
+    inset 0 -1px 0 rgba(0,0,0,0.1);
+}
+
+/* ══════════════════════════════
+   CALENDAR PAGE (white paper)
+══════════════════════════════ */
+.calendarInner {
+  background: #fff;
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  box-shadow: inset 0 4px 16px rgba(0,0,0,0.06);
+  /* Needed for Framer Motion 3D rotateY */
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* ══════════════════════════════
+   HERO IMAGE
+══════════════════════════════ */
+.hero {
+  position: relative;
+  height: clamp(160px, 28vh, 260px);
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+
+/* Ken Burns: dramatic zoom + diagonal pan — very visible motion */
+.heroImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  opacity: 0;
+  transform: scale(1.14) translate(2%, 1%);
+  will-change: transform, opacity;
+  transition: opacity 0.7s ease;
+  filter: saturate(1.1) brightness(1.02);
+}
+.heroImgLoaded {
+  opacity: 1;
+  animation: kenBurns 18s ease-in-out forwards;
+}
+@keyframes kenBurns {
+  0%   { transform: scale(1.14) translate(2%,  1%); }
+  40%  { transform: scale(1.09) translate(-1%, -0.5%); }
+  70%  { transform: scale(1.05) translate(0.5%, 1%); }
+  100% { transform: scale(1.0)  translate(0%,  0%); }
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.55) 100%);
+}
+
+/* ── Animated seasonal icon overlay ── */
+.heroIconWrap {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.24);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.3);
+  z-index: 2;
+}
+.monthIcon {
+  width: 38px;
+  height: 38px;
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
+}
+
+/* ── Holiday label in cell ── */
+.holidayLabel {
+  font-size: 0.44rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 6px);
+  padding: 1px 3px;
+  border-radius: 3px;
+  line-height: 1.2;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: help;
+}
+.holidayNational {
+  color: #c62828;
+  background: rgba(198,40,40,0.1);
+}
+.holidayIntl {
+  color: #e65100;
+  background: rgba(230,81,0,0.1);
+}
+
+/* standalone note dot (when no holiday label wrapper) */
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Glassmorphism label — bottom-left */
+.heroLabel {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: rgba(255,255,255,0.13);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 12px;
+  padding: 10px 18px 12px;
+  box-shadow: 0 4px 28px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.heroYear {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.heroMonth {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.35);
+}
+
+/* ── Nav buttons ── */
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255,255,255,0.32);
+  color: #fff;
+  font-size: 2rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  line-height: 1;
+  padding-bottom: 2px;
+  z-index: 2;
+}
+.navBtn:hover {
+  background: rgba(255,255,255,0.3);
+  transform: translateY(-50%) scale(1.12);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.navPrev { left: 14px; }
+.navNext { right: 14px; }
+
+/* ══════════════════════════════
+   RANGE STATUS BAR
+══════════════════════════════ */
+.rangeBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  flex-shrink: 0;
+  background: var(--theme-light, #e3f2fd);
+  border-bottom: 1.5px solid var(--theme-accent, #82b1ff);
+  overflow: hidden; /* needed for height animation */
+}
+.rangeBarIcon { font-size: 0.875rem; flex-shrink: 0; }
+.rangeBarText {
+  flex: 1;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-dark, #0d47a1);
+  letter-spacing: 0.02em;
+}
+.rangeBarClear {
+  font-size: 0.6875rem;
+  color: var(--theme-primary, #1565c0);
+  background: none;
+  border: 1.5px solid var(--theme-primary, #1565c0);
+  border-radius: 6px;
+  padding: 2px 9px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+}
+.rangeBarClear:hover { background: var(--theme-primary, #1565c0); color: #fff; }
+
+/* ══════════════════════════════
+   BODY  (Notes | Grid)
+══════════════════════════════ */
+.body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════
+   NOTES PANEL
+══════════════════════════════ */
+.notesPanel {
+  border-right: 1px solid #eee;
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fafafa;
+  overflow: hidden;
+}
+.notesPanelHeader { display: flex; align-items: center; gap: 7px; color: var(--theme-primary, #1565c0); }
+.notesTitle { font-size: 0.625rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.13em; color: #888; }
+.notesTabs { display: flex; gap: 4px; }
+.notesTab {
+  flex: 1;
+  padding: 4px 4px;
+  font-size: 0.625rem;
+  font-family: inherit;
+  font-weight: 600;
+  border: 1.5px solid #e0e0e0;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #aaa;
+  transition: all 0.15s;
+  letter-spacing: 0.04em;
+}
+.notesTab:hover { border-color: var(--theme-accent,#82b1ff); color: var(--theme-primary,#1565c0); }
+.notesTabActive {
+  background: var(--theme-primary,#1565c0) !important;
+  border-color: var(--theme-primary,#1565c0) !important;
+  color: #fff !important;
+}
+.notesContext {
+  font-size: 0.625rem;
+  color: #bbb;
+  font-weight: 500;
+  min-height: 1em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.notesTextarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 10px;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-family: inherit;
+  line-height: 1.6;
+  color: #333;
+  background: #fff;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.notesTextarea:focus { border-color: var(--theme-primary,#1565c0); box-shadow: 0 0 0 3px var(--theme-light,#e3f2fd); }
+.notesTextarea::placeholder { color: #ccc; font-style: italic; }
+.notesFooter { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.charCount { font-size: 0.5625rem; color: #ccc; }
+.clearNoteBtn {
+  font-size: 0.625rem;
+  color: #ef5350;
+  background: none;
+  border: 1px solid #ef5350;
+  border-radius: 4px;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.clearNoteBtn:hover { background: #ef5350; color: #fff; }
+.ruledLines { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+.ruledLine  { height: 1px; background: #ebebeb; border-radius: 1px; }
+
+/* ══════════════════════════════
+   SIDEBAR DIVIDER + HOLIDAY LIST
+══════════════════════════════ */
+.sidebarDivider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e0e0e0 20%, #e0e0e0 80%, transparent);
+  flex-shrink: 0;
+  margin: 0 -14px;
+}
+
+.holidayListSection {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.holidayListHeader {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 0 6px;
+  flex-shrink: 0;
+  color: #999;
+}
+
+.holidayListTitle {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #999;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.holidayCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  background: var(--theme-primary, #1565c0);
+  color: #fff;
+  font-size: 0.5rem;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.holidayList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-right: 2px;
+  padding-bottom: 6px;
+  /* Thin custom scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #e0e0e0 transparent;
+}
+.holidayList::-webkit-scrollbar { width: 3px; }
+.holidayList::-webkit-scrollbar-track { background: transparent; }
+.holidayList::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+.holidayEmpty {
+  font-size: 0.625rem;
+  color: #ccc;
+  font-style: italic;
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* Holiday card row */
+.holidayItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: #f7f7f7;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.holidayItem:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+.holidayItemNational:hover {
+  background: #fff5f5;
+  border-color: rgba(198,40,40,0.25);
+}
+.holidayItemIntl:hover {
+  background: #fff8f0;
+  border-color: rgba(230,81,0,0.22);
+}
+
+/* Date badge (left side) */
+.holidayDayBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.holidayBadgeNational {
+  background: linear-gradient(135deg, #c62828, #e53935);
+}
+.holidayBadgeIntl {
+  background: linear-gradient(135deg, #e65100, #fb8c00);
+}
+.holidayDayNum {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.holidayDayName {
+  font-size: 0.4rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* Name + type chip */
+.holidayItemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.holidayItemName {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.holidayTypeBadge {
+  font-size: 0.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  display: inline-block;
+  width: fit-content;
+}
+.typeNational {
+  color: #c62828;
+  background: rgba(198,40,40,0.1);
+}
+.typeIntl {
+  color: #e65100;
+  background: rgba(230,81,0,0.1);
+}
+
+.ruledLine  { height: 1px; background: #ebebeb; border-radius: 1px; }
+
+/* ══════════════════════════════
+   CALENDAR GRID
+══════════════════════════════ */
+.calendarGrid {
+  padding: 10px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.dayHeaders {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 3px;
+  flex-shrink: 0;
+}
+.dayHeader {
+  text-align: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #bbb;
+  padding: 4px 0 5px;
+  border-bottom: 1.5px solid #f0f0f0;
+}
+.dayHeaderWeekend { color: #e8a0b0; }
+
+/* 7-col × auto-rows grid (equal rows, always fits) */
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+  outline: none; /* grid div is focusable via tabIndex */
+  cursor: default;
+}
+
+/* ── Day cell ── */
+.dayCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  font-family: inherit;
+  gap: 1px;
+  min-height: 44px;   /* a11y touch target */
+  min-width: 44px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; /* allow pointer events for drag */
+  animation: fadeInDay 0.26s ease both;
+  transition: background 0.12s;
+}
+@keyframes fadeInDay {
+  from { opacity: 0; transform: scale(0.84); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.dayCell:hover:not(.otherMonth) {
+  background: var(--theme-light, #e3f2fd);
+}
+
+/* ── Day number circle ── */
+.dayNumber {
+  font-size: clamp(0.75rem, 1.15vw, 0.875rem);
+  font-weight: 500;
+  color: #333;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: color 0.15s;
+}
+
+/* ── Dots ── */
+.dayDots {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 5px;
+  position: relative;
+  z-index: 1;
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dotNational { background: #e53935; }
+.dotIntl     { background: #fb8c00; }
+.dotNote     { background: var(--theme-primary, #1565c0); }
+
+/* ══════════════════════════════
+   DAY STATES
+══════════════════════════════ */
+.otherMonth {
+  opacity: 0.22;
+  cursor: default;
+  pointer-events: none;
+}
+.weekend .dayNumber { color: #e53935; }
+
+/* Today: circle on the number */
+.today .dayNumber {
+  background: var(--theme-primary, #1565c0);
+  color: #fff !important;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+/* ══════════════════════════════
+   RANGE HIGHLIGHT — pill system
+   Uses motion.span children (absolute)
+   so layoutId can animate between cells
+══════════════════════════════ */
+
+/* Confirmed range fill — animated via Framer Motion initial → animate */
+.rangeBackground {
+  position: absolute;
+  inset: 0;
+  background: var(--theme-light, #e3f2fd);
+  z-index: 0;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+/* Start / End full-bleed markers */
+.startMarker,
+.endMarker {
+  position: absolute;
+  inset: 0;
+  background: var(--theme-primary, #1565c0);
+  border-radius: 8px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Text colors when inside range */
+.inRange .dayNumber  { color: var(--theme-dark, #1565c0); font-weight: 600; }
+.rangeStart .dayNumber,
+.rangeEnd .dayNumber { color: #fff !important; font-weight: 800; }
+.rangeStart .dot,
+.rangeEnd .dot { background: rgba(255,255,255,0.75) !important; }
+
+/* Row-edge rounding for pill visual continuity */
+.inRange { background: transparent; border-radius: 0; }
+.rangeLeft  .rangeBackground { border-radius: 8px 0 0 8px; }
+.rangeRight .rangeBackground { border-radius: 0 8px 8px 0; }
+.rangeStart { border-radius: 8px; }
+.rangeEnd   { border-radius: 8px; }
+
+/* Preview range (hover / drag) — lighter tint */
+.previewRange {
+  background: rgba(var(--theme-primary-rgb, 21,101,192), 0.09);
+  border-radius: 0;
+}
+.previewRange .dayNumber { color: var(--theme-dark, #1565c0); }
+.previewLeft  { border-radius: 8px 0 0 8px; }
+.previewRight { border-radius: 0 8px 8px 0; }
+
+/* ── Keyboard focus ring ── */
+.kbFocusRing {
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  border: 2px solid var(--theme-primary, #1565c0);
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb, 21,101,192), 0.22);
+}
+.kbFocused { z-index: 2; }
+
+/* ── Legend ── */
+.legend {
+  display: flex;
+  gap: 14px;
+  padding: 5px 2px 2px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.5625rem;
+  color: #aaa;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+.calFooter {
+  padding: 6px 16px;
+  border-top: 1px solid #f0f0f0;
+  text-align: center;
+  font-size: 0.625rem;
+  color: #ccc;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════
+   RESPONSIVE — ≤ 1024px
+══════════════════════════════ */
+@media (max-width: 1024px) {
+  .body { grid-template-columns: 175px 1fr; }
+}
+
+@media (max-width: 760px) {
+  .page { height: auto; min-height: 100vh; overflow: auto; align-items: flex-start; padding: 0.75rem; }
+  .calendarOuter { height: auto; }
+  .calendarInner { overflow: visible; }
+  .hero { height: clamp(130px, 28vw, 200px); }
+  .heroMonth { font-size: 1.4rem; }
+  .heroLabel { bottom: 12px; left: 14px; padding: 8px 14px 10px; }
+  .body { grid-template-columns: 1fr; overflow: visible; }
+  .notesPanel { border-right: none; border-top: 1px solid #f0f0f0; order: 2; max-height: 200px; }
+  .calendarGrid { order: 1; }
+  .daysGrid { grid-auto-rows: minmax(44px, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .page { padding: 0.5rem; }
+  .hero { height: clamp(110px, 32vw, 160px); }
+  .heroMonth { font-size: 1.1rem; }
+  .heroLabel { bottom: 10px; left: 10px; padding: 6px 12px 8px; border-radius: 8px; }
+  .navBtn { width: 38px; height: 38px; font-size: 1.6rem; }
+  .navPrev { left: 8px; } .navNext { right: 8px; }
+  .binding { height: 28px; }
+  .calendarGrid { padding: 8px 8px 4px; }
+  .dayNumber { width: 26px; height: 26px; font-size: 0.6875rem; }
+  .dayCell { border-radius: 6px; }
+  .body { grid-template-columns: 1fr; }
+  .notesPanel { order: 2; max-height: 160px; }
+  .calendarGrid { order: 1; }
+}
+
+@media (max-height: 680px) {
+  .hero { height: clamp(110px, 17vh, 160px); }
+  .heroLabel { padding: 7px 14px 8px; }
+  .heroMonth { font-size: 1.3rem; }
+  .calendarGrid { padding: 7px 12px 4px; }
+  .calFooter { padding: 4px 14px; }
+  .binding { height: 26px; }
+  .rangeBar { padding: 5px 14px; }
+  .notesPanel { gap: 5px; padding: 10px 12px 6px; }
+}
